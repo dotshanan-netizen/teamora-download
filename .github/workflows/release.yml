@@ -1,0 +1,19 @@
+name: release
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          V=$(cat VERSION)
+          cp "Teamora-Setup-$V.exe" Teamora-Setup.exe
+          gh release create "v$V" "Teamora-Setup-$V.exe" Teamora-Setup.exe SHA256SUMS --target main --title "Teamora $V" --notes-file NOTES.md --latest
